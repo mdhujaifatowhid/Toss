@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Toss Picker</title>
+
+<style>
+  /* Base Reset */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  /* Color Palette & Neumorphism Variables */
+  :root {
+    --bg: #eef1f5;          
+    --surface: #eef1f5;     
+    --text-main: #3b3f45;   
+    --text-sub: #8b93a1;    
+    --shadow-dark: #c5cbd4; 
+    --shadow-light: #ffffff;
+    --accent: #6c7ce0;      
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: "Segoe UI", "Noto Sans Bengali", Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* Main Container Card */
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border-radius: 28px;
+    padding: 36px 28px;
+    box-shadow:
+      10px 10px 24px var(--shadow-dark),
+      -10px -10px 24px var(--shadow-light);
+  }
+
+  .title {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 28px;
+    color: var(--bg);
+    text-shadow:
+      2px 2px 3px var(--shadow-dark),
+      -1px -1px 2px var(--shadow-light);
+  }
+
+  /* Input List Components */
+  #itemList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .item-box {
+    width: 100%;
+    padding: 16px 18px;
+    border: none;
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 15px;
+    outline: none;
+    box-shadow:
+      inset 3px 3px 6px var(--shadow-dark),
+      inset -3px -3px 6px var(--shadow-light);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .item-box::placeholder {
+    color: var(--text-sub);
+  }
+
+  .item-box:focus {
+    box-shadow:
+      inset 2px 2px 4px var(--shadow-dark),
+      inset -2px -2px 4px var(--shadow-light);
+  }
+
+  /* Interactive Elements */
+  .add-more-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .add-more-btn:hover {
+    text-decoration: underline;
+  }
+
+  .toss-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow:
+      8px 8px 16px var(--shadow-dark),
+      -8px -8px 16px var(--shadow-light);
+    transition: all 0.15s ease;
+  }
+
+  .toss-btn:active {
+    box-shadow:
+      inset 6px 6px 12px var(--shadow-dark),
+      inset -6px -6px 12px var(--shadow-light);
+  }
+
+  /* Result Container */
+  .result-box {
+    margin-top: 24px;
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--surface);
+    text-align: center;
+    min-height: 30px;
+    box-shadow:
+      inset 6px 6px 12px var(--shadow-dark),
+      inset -6px -6px 12px var(--shadow-light);
+  }
+
+  .result-label {
+    font-size: 11px;
+    color: var(--text-sub);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .result-text {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    word-break: break-word;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 420px) {
+    .card {
+      padding: 28px 20px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+  <div class="card">
+    <div class="title">Clear your confusion</div>
+
+    <div id="itemList"></div>
+
+    <button class="add-more-btn" id="addMoreBtn">+ Add more item</button>
+
+    <button class="toss-btn" id="tossBtn">TOSS</button>
+
+    <div class="result-box">
+      <div class="result-label">Result</div>
+      <div class="result-text" id="resultText">—</div>
+    </div>
+  </div>
+
+<script>
+  // DOM Elements
+  const itemList   = document.getElementById("itemList");
+  const addMoreBtn = document.getElementById("addMoreBtn");
+  const tossBtn    = document.getElementById("tossBtn");
+  const resultText = document.getElementById("resultText");
+
+  // Factory function to generate and append item inputs
+  function createItemBox() {
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "item-box";
+    input.placeholder = "Add item";
+    itemList.appendChild(input);
+  }
+
+  // Initialize application with default slots
+  createItemBox();
+  createItemBox();
+
+  // Event Listener: Add new input slot
+  addMoreBtn.addEventListener("click", function () {
+    createItemBox();
+  });
+
+  // Event Listener: Execute random selection process
+  tossBtn.addEventListener("click", function () {
+    const allBoxes = document.querySelectorAll(".item-box");
+    const items = [];
+
+    // Filter and collect valid user inputs
+    allBoxes.forEach(function (box) {
+      const value = box.value.trim();
+      if (value !== "") {
+        items.push(value);
+      }
+    });
+
+    // Validation guard clause
+    if (items.length === 0) {
+      resultText.textContent = "Fuck you";
+      return;
+    }
+
+    // Select and display random output
+    const randomIndex = Math.floor(Math.random() * items.length);
+    resultText.textContent = items[randomIndex];
+  });
+</script>
+
+</body>
+</html>
